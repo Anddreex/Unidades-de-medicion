@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Estiba - Conversión Completa</title>
+  
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f4; }
+    .contenedor { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
+    h1 { text-align: center; }
+    label, input, select { display: block; width: 100%; margin-bottom: 10px; }
+    button { padding: 10px; background: #007BFF; color: white; border: none; cursor: pointer; border-radius: 4px; }
+    button:hover { background: #0056b3; }
+    #resultado { font-size: 1.1em; margin-top: 20px; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+</head>
+<body>
+  <div class="contenedor">
+    <h1>Conversor desde Volumen</h1>
+    <label>Largo (metros):</label>
+    <input type="number" id="largo" step="0.01">
+
+    <label>Ancho (metros):</label>
+    <input type="number" id="ancho" step="0.01">
+
+    <label>Alto (metros):</label>
+    <input type="number" id="alto" step="0.01">
+
+    <label>Unidad de conservación:</label>
+    <select id="unidad">
+      <option value="legajo">Legajo</option>
+      <option value="carpeta">Carpeta</option>
+      <option value="Caja">Caja de archivo</option>
+      <option value="otros">Otros</option>
+    </select>
+
+    <button onclick="calcular()">Calcular</button>
+    <button onclick="exportarExcel()">Exportar a Excel</button>
+
+
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+
+    let volumen, a_metros_cuadrados, a_metros_lineales, a_toneladas, a_kilos, cajas_archivo_m3, cajas_archivo_ml;
+
+    function calcular() {
+      const largo = parseFloat(document.getElementById('largo').value);
+      const ancho = parseFloat(document.getElementById('ancho').value);
+      const alto = parseFloat(document.getElementById('alto').value);
+      const unidad = document.getElementById('unidad').value;
+
+    volumen = largo * ancho * alto;
+    a_metros_cuadrados = volumen * 2.49;
+    a_metros_lineales = volumen * 14.4362;
+    a_toneladas = volumen * 0.48484;
+    a_kilos = a_toneladas * 1000;
+    cajas_archivo_m3 = volumen * 88.200;
+    cajas_archivo_ml = a_metros_lineales * 6300;
+
+
+      if (isNaN(largo) || isNaN(ancho) || isNaN(alto)) {
+        document.getElementById('resultado').innerText = "Por favor completa todos los campos con números válidos.";
+        return;
+      }
+      
+
+      let resultado = `
+        <strong>Unidad de conservación seleccionada:</strong> ${unidad}<br><br>
+        <strong>Resultados:</strong><br>
+        - Volumen: ${volumen.toFixed(4)} m³<br>
+        - Convertido a metros lineales (volumen × 14.4362): ${a_metros_lineales.toFixed(4)} m<br>
+        - Convertido a metros cuadrados (volumen × 2.49): ${a_metros_cuadrados.toFixed(4)} m²<br>
+        - Convertido a toneladas (volumen × 0.48484): ${a_toneladas.toFixed(4)} t<br>
+        - Convertido a kilos (toneladas × 1000): ${a_kilos.toFixed(2)} kg<br>
+      `;
+
+      if (unidad === "legajo") {
+        const folios_ml = a_metros_lineales * 9450;
+        const folios_m3 = volumen * 132300;
+        resultado += `
+          <br><strong>Promedio de folios (Legajo):</strong><br>
+          - Por metro lineal: ${folios_ml.toFixed(0)} folios<br>
+          - Por metro cúbico: ${folios_m3.toFixed(0)} folios
+        `;
+      } else if (unidad === "carpeta") {
+        const folios_ml = a_metros_lineales * 9000;
+        const folios_m3 = volumen * 126000;
+        resultado += `
+          <br><strong>Promedio de folios (Carpeta):</strong><br>
+          - Por metro lineal: ${folios_ml.toFixed(0)} folios<br>
+          - Por metro cúbico: ${folios_m3.toFixed(0)} folios
+        `;
+
+      } else if (unidad === "Caja") {
+        const folios_ml = a_metros_lineales * 6300;
+        const folios_m3 = volumen * 88200;
+        resultado += `
+          <br><strong>Promedio de folios (Caja):</strong><br>
+          - Por metro lineal: ${folios_ml.toFixed(0)} folios<br>
+          - Por metro cúbico: ${folios_m3.toFixed(0)} folios
+        `;
+      } else if (unidad === "otros") {
+        const folios_ml = a_metros_lineales * 8700;
+        const folios_m3 = volumen * 96000;
+        resultado += `
+          <br><strong>Promedio de folios (Otros):</strong><br>
+          - Por metro lineal: ${folios_ml.toFixed(0)} folios<br>
+          - Por metro cúbico: ${folios_m3.toFixed(0)} folios
+        `;
+      }
+
+      document.getElementById('resultado').innerHTML = resultado;
+    }
+
+    function exportarExcel() {
+  // Crear los datos como un array de arrays: [ [col1, col2], ... ]
+  const datos = [
+    ["Unidad de conservación", document.getElementById('unidad').value],
+    ["Volumen (m³)", volumen.toFixed(4)],
+    ["Metros cuadrados", a_metros_cuadrados.toFixed(4)],
+    ["Metros lineales", a_metros_lineales.toFixed(4)],
+    ["Toneladas", a_toneladas.toFixed(4)],
+    ["Kilos", a_kilos.toFixed(2)],
+  ];
+
+  // Si es Legajo, Carpeta u Otros, añadimos los folios
+  if (document.getElementById('unidad').value === "legajo") {
+    datos.push(["Promedio folios por metro lineal", (a_metros_lineales * 9450).toFixed(0)]);
+    datos.push(["Promedio folios por metro cúbico", (volumen * 132300).toFixed(0)]);
+  } else if (document.getElementById('unidad').value === "carpeta") {
+    datos.push(["Promedio folios por metro lineal", (a_metros_lineales * 9000).toFixed(0)]);
+    datos.push(["Promedio folios por metro cúbico", (volumen * 126000).toFixed(0)]);
+  } else if (document.getElementById('unidad').value === "Caja") {
+    datos.push(["Promedio folios por metro lineal", (a_metros_lineales * 6300).toFixed(0)]);
+    datos.push(["Promedio folios por metro cúbico", (volumen * 88200).toFixed(0)]);
+  } else if (document.getElementById('unidad').value === "otros") {
+    datos.push(["Promedio folios por metro lineal", (a_metros_lineales * 8700).toFixed(0)]);
+    datos.push(["Promedio folios por metro cúbico", (volumen * 96000).toFixed(0)]);
+  }
+
+  // Crear la hoja de cálculo
+  const ws = XLSX.utils.aoa_to_sheet(datos);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Calculo");
+
+  // Guardar el archivo
+  XLSX.writeFile(wb, "calculo.xlsx");
+}
+
+  </script>
+  
+</body>
+</html>
