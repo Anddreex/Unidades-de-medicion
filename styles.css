@@ -1,0 +1,110 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 40px;
+  background: #f4f4f4;
+}
+
+.contenedor {
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #ccc;
+}
+
+h1 {
+  text-align: center;
+  font-size: 1.4em;
+  color: #007BFF;
+  margin-bottom: 5px;
+}
+
+.subtitulo {
+  text-align: center;
+  font-size: 0.95em;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+.caja-formulario {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+}
+
+label {
+  font-weight: bold;
+  margin-top: 10px;
+  color: #333;
+}
+
+input[type="number"], select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+  margin-bottom: 15px;
+  font-size: 1em;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input[type="number"]:focus, select:focus {
+  border-color: #007BFF;
+  box-shadow: 0 0 5px rgba(0,123,255,0.3);
+  outline: none;
+}
+
+input[type="number"]::placeholder {
+  color: #aaa;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  background: #007BFF;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-top: 10px;
+  font-size: 1em;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+#resultado {
+  font-size: 1.1em;
+  margin-top: 20px;
+}
+
+.tabla-resultados {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.tabla-resultados td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+.tabla-resultados tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla-resultados td:first-child {
+  font-weight: bold;
+  background: #f7f7f7;
+}
